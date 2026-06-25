@@ -1,0 +1,7 @@
+__pycache__/
+*.log
+server*.log
+admission_clean.db
+admission_clean.db.gz
+server.py
+

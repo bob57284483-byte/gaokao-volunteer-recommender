@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>真实录取数据志愿推荐</title>
+  <style>
+    :root {
+      --bg: #f5f7f4;
+      --card: #fff;
+      --ink: #182026;
+      --muted: #60707a;
+      --line: #dde5e8;
+      --brand: #176b87;
+      --red: #c84432;
+      --green: #23845c;
+      --blue: #346fc8;
+      --gold: #b67819;
+      --soft: #eef4f5;
+      --shadow: 0 18px 42px rgba(29, 45, 55, .12);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(23, 107, 135, .11), transparent 36%),
+        linear-gradient(225deg, rgba(200, 68, 50, .08), transparent 34%),
+        var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button { border: 0; cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 18px; min-height: 100vh; padding: 18px; }
+    .panel { background: rgba(255,255,255,.93); border: 1px solid rgba(221,229,232,.9); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; }
+    .brand {
+      padding: 20px;
+      color: #fff;
+      background:
+        linear-gradient(rgba(10,31,42,.25), rgba(10,31,42,.46)),
+        url("data:image/svg+xml,%3Csvg width='720' height='280' viewBox='0 0 720 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1' y1='0' y2='1'%3E%3Cstop stop-color='%23176b87'/%3E%3Cstop offset='.58' stop-color='%232b8a75'/%3E%3Cstop offset='1' stop-color='%23d5543b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='720' height='280' fill='url(%23g)'/%3E%3Cpath d='M0 205c91-42 156-45 230-16 67 26 126 23 202-20 82-47 169-49 288 10v101H0z' fill='%23fff' fill-opacity='.2'/%3E%3Cpath d='M58 104h96l28 58 36-105h82l35 92 32-49h95l36 76 50-124h76l50 105' fill='none' stroke='%23fff' stroke-opacity='.46' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+    .brand h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; letter-spacing: 0; }
+    .brand p { margin: 0; color: rgba(255,255,255,.9); font-size: 13px; line-height: 1.6; }
+    .section { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .section:last-child { border-bottom: 0; }
+    .section-title { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 900; }
+    .pill { display: inline-flex; align-items: center; min-height: 24px; padding: 3px 8px; border-radius: 999px; color: var(--brand); background: #e6f3f5; font-size: 12px; font-weight: 900; white-space: nowrap; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    label { color: #35454e; font-size: 12px; font-weight: 900; }
+    input, select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; outline: none; }
+    input:focus, select:focus { border-color: rgba(23,107,135,.75); box-shadow: 0 0 0 3px rgba(23,107,135,.12); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .primary { width: 100%; min-height: 44px; border-radius: 6px; color: #fff; background: var(--brand); font-weight: 900; box-shadow: 0 12px 22px rgba(23,107,135,.22); }
+    .secondary { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; color: var(--ink); background: #fff; font-weight: 900; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .main { min-height: calc(100vh - 36px); overflow: auto; }
+    .topbar { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.94); backdrop-filter: blur(12px); }
+    .topbar h2 { margin: 0; font-size: 23px; letter-spacing: 0; }
+    .topbar p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+    .content { display: grid; gap: 16px; padding: 18px 20px 28px; }
+    .status { padding: 12px; border-radius: 8px; color: #4f3e14; background: #fff5d8; font-size: 13px; line-height: 1.55; }
+    .metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+    .metric { min-height: 92px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    .metric span { color: var(--muted); font-size: 12px; font-weight: 900; }
+    .metric strong { display: block; margin-top: 8px; font-size: 26px; line-height: 1; }
+    .lanes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+    .lane { border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; min-width: 0; }
+    .lane-head { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 900; }
+    .lane-head small { color: var(--muted); font-size: 12px; }
+    .rush .lane-head { color: var(--red); background: #fff1ee; }
+    .match .lane-head { color: var(--green); background: #eef8f2; }
+    .safe .lane-head { color: var(--blue); background: #eef4ff; }
+    .cards { display: grid; gap: 10px; padding: 12px; }
+    .school-card { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfd; }
+    .school-title { display: flex; justify-content: space-between; gap: 8px; }
+    .school-title strong { font-size: 15px; line-height: 1.35; }
+    .school-title span { flex: 0 0 auto; color: var(--muted); font-size: 12px; font-weight: 900; }
+    .major { color: #2f424d; font-size: 13px; line-height: 1.45; }
+    .facts { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .fact { min-height: 42px; padding: 7px; border-radius: 6px; background: #edf3f5; font-size: 12px; }
+    .fact b { display: block; margin-bottom: 2px; font-size: 13px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { padding: 4px 7px; border-radius: 999px; color: #41535d; background: #edf3f5; font-size: 12px; font-weight: 900; }
+    .empty { display: grid; place-items: center; min-height: 180px; padding: 22px; border: 1px dashed #bac8cf; border-radius: 8px; color: var(--muted); text-align: center; background: rgba(255,255,255,.55); }
+    .box { padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+    .box h3 { margin: 0 0 12px; font-size: 16px; }
+    .box ul { margin: 0; padding-left: 18px; color: #334650; line-height: 1.7; font-size: 14px; }
+    @media (max-width: 1050px) { .shell { grid-template-columns: 1fr; } }
+    @media (max-width: 780px) { .shell { padding: 10px; } .topbar, .two, .metrics, .lanes { display: grid; grid-template-columns: 1fr; } .actions { justify-content: stretch; } .actions button { flex: 1; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="panel">
+      <div class="brand">
+        <h1>真实录取数据推荐</h1>
+        <p>已接入真实录取数据文件。分数和位次会真正改变推荐结果。</p>
+      </div>
+      <div class="section">
+        <div class="section-title">考生信息 <span class="pill" id="dbBadge">加载中</span></div>
+        <div class="two">
+          <div class="field">
+            <label for="province">省份</label>
+            <select id="province">
+              <option>浙江</option><option>山东</option><option>河北</option><option>重庆</option>
+              <option>黑龙江</option><option>湖北</option><option>江苏</option><option>北京</option>
+              <option>湖南</option><option>上海</option><option>广东</option><option>内蒙古</option>
+              <option>安徽</option><option>海南</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="subject">科类</label>
+            <select id="subject">
+              <option>综合改革</option><option>物理类</option><option>历史类</option><option>理科</option><option>文科</option>
+            </select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="score">高考分数</label>
+            <input id="score" type="number" value="655" min="0" max="750">
+          </div>
+          <div class="field">
+            <label for="rank">全省位次</label>
+            <input id="rank" type="number" value="" min="0" placeholder="有位次就填，没位次可空">
+          </div>
+        </div>
+        <div class="field">
+          <label for="major">想学专业</label>
+          <input id="major" value="计算机" placeholder="例如：计算机、临床、法学；也可留空">
+        </div>
+        <button class="primary" id="generate">查询真实数据并推荐</button>
+        <p class="note">填位次时优先按位次匹配；不填位次时按分数上下区间匹配。</p>
+      </div>
+      <div class="section">
+        <div class="section-title">数据说明</div>
+        <p class="note">数据来自 `admission_clean.db` 导出的真实录取记录，共 26 万余条。当前页面不再使用演示假数据。</p>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <div class="topbar">
+        <div>
+          <h2>推荐学校和专业</h2>
+          <p id="subtitle">等待查询</p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="copyReport">复制报告</button>
+          <button class="secondary" id="downloadReport">下载报告</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="status" id="status">正在加载真实录取数据...</div>
+        <section class="metrics">
+          <div class="metric"><span>真实记录</span><strong id="metricTotal">0</strong></div>
+          <div class="metric"><span>冲</span><strong id="metricRush">0</strong></div>
+          <div class="metric"><span>稳</span><strong id="metricMatch">0</strong></div>
+          <div class="metric"><span>保</span><strong id="metricSafe">0</strong></div>
+        </section>
+        <section class="lanes" id="lanes"></section>
+        <section class="box">
+          <h3>必须复核</h3>
+          <ul>
+            <li>最终以省教育考试院、学校招生网和当年招生章程为准。</li>
+            <li>逐项核对选科、学费、校区、体检限制和调剂范围。</li>
+            <li>保底项必须真实能接受，不能只当心理安慰。</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="admissions-data.js"></script>
+  <script>
+    const COLUMNS = window.ADMISSION_COLUMNS || [];
+    const RAW = window.ADMISSION_DATA || [];
+    const DATA = RAW.map(row => Object.fromEntries(COLUMNS.map((key, index) => [key, row[index]])));
+    let report = "";
+
+    function $(id) { return document.getElementById(id); }
+
+    function formData() {
+      return {
+        province: $("province").value,
+        subject: $("subject").value,
+        score: Number($("score").value || 0),
+        rank: Number($("rank").value || 0),
+        major: $("major").value || ""
+      };
+    }
+
+    function categoryMatch(rowCategory, subject) {
+      const cat = rowCategory || "";
+      if (subject.includes("综合")) return cat.includes("综合") || cat.includes("普通");
+      if (subject.includes("物理") || subject.includes("理科")) return cat.includes("物理") || cat.includes("理");
+      if (subject.includes("历史") || subject.includes("文科")) return cat.includes("历史") || cat.includes("文");
+      return true;
+    }
+
+    function majorMatch(row, major) {
+      const words = String(major || "").split(/[、,，\s]+/).filter(Boolean);
+      if (!words.length) return true;
+      const text = `${row.school || ""}${row.major || ""}`;
+      return words.some(word => text.includes(word));
+    }
+
+    function filteredPool(input) {
+      let pool = DATA.filter(row => row.province === input.province && categoryMatch(row.category, input.subject) && (row.score || row.rank) && majorMatch(row, input.major));
+      if (pool.length < 20) {
+        pool = DATA.filter(row => row.province === input.province && categoryMatch(row.category, input.subject) && (row.score || row.rank));
+      }
+      return pool;
+    }
+
+    function recommend(input) {
+      const pool = filteredPool(input);
+      const buckets = { rush: [], match: [], safe: [] };
+      if (input.rank > 0) fillByRank(pool, input.rank, buckets);
+      else fillByScore(pool, input.score, buckets);
+      return { input, buckets, count: buckets.rush.length + buckets.match.length + buckets.safe.length };
+    }
+
+    function fillByScore(pool, score, buckets) {
+      const seen = new Set();
+      const tiers = {
+        rush: pool.filter(row => row.score > score + 5 && row.score <= score + 45),
+        match: pool.filter(row => row.score >= score - 15 && row.score <= score + 5),
+        safe: pool.filter(row => row.score >= score - 65 && row.score < score - 15)
+      };
+      for (const tier of ["rush", "match", "safe"]) {
+        tiers[tier].sort((a, b) => Math.abs((a.score || 0) - score) - Math.abs((b.score || 0) - score) || (b.year || 0) - (a.year || 0));
+        for (const row of tiers[tier]) push(row, tier, buckets, seen);
+      }
+    }
+
+    function fillByRank(pool, rank, buckets) {
+      const seen = new Set();
+      const tiers = {
+        rush: pool.filter(row => row.rank && row.rank < rank - 3000 && row.rank >= Math.max(1, rank * .35)),
+        match: pool.filter(row => row.rank && row.rank >= rank - 3000 && row.rank <= rank + 5000),
+        safe: pool.filter(row => row.rank && row.rank > rank + 5000 && row.rank <= rank * 2 + 8000)
+      };
+      for (const tier of ["rush", "match", "safe"]) {
+        tiers[tier].sort((a, b) => Math.abs((a.rank || 0) - rank) - Math.abs((b.rank || 0) - rank) || (b.year || 0) - (a.year || 0));
+        for (const row of tiers[tier]) push(row, tier, buckets, seen);
+      }
+    }
+
+    function push(row, tier, buckets, seen) {
+      if (buckets[tier].length >= 18) return;
+      const key = `${row.school}|${row.major}|${row.year}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      const career = careerInfo(`${row.school || ""}${row.major || ""}`);
+      buckets[tier].push({ ...row, tier, career });
+    }
+
+    function careerInfo(text) {
+      const rules = [
+        [["计算机", "软件", "人工智能", "数据"], "技术赛道", "中", "岗位多，但要学系统、算法和AI工具链，别只会低端开发。"],
+        [["电子", "通信", "自动化", "电气"], "硬科技", "低", "底盘稳，技术壁垒较强，普通家庭适合拿它当手艺。"],
+        [["临床", "口腔", "医学"], "医学长期线", "低", "周期长但护城河硬，适合能吃苦、能继续深造的学生。"],
+        [["法学"], "证书平台线", "中", "学校层次和法考很关键，强校可冲，普通项目要谨慎。"],
+        [["金融", "会计", "审计", "财经"], "资源平台线", "中高", "强校上限高，普通家庭别只看名字，实习、城市和资源很关键。"],
+        [["师范", "教育", "数学"], "稳定岗位线", "低", "想稳定可以看，注意地区编制、学科需求和就业城市。"]
+      ];
+      const hit = rules.find(rule => rule[0].some(key => text.includes(key)));
+      return hit ? { track: hit[1], replace: hit[2], note: hit[3] } : { track: "通用赛道", replace: "未知", note: "需要继续查学校就业质量报告和专业培养方案。" };
+    }
+
+    function generate() {
+      const input = formData();
+      const data = recommend(input);
+      render(data);
+    }
+
+    function render(data) {
+      const b = data.buckets;
+      $("subtitle").textContent = `${data.input.province} · ${data.input.subject} · ${data.input.score} 分 · ${data.input.rank || "未填"} 位 · ${data.input.major || "不限专业"}`;
+      $("metricTotal").textContent = data.count;
+      $("metricRush").textContent = b.rush.length;
+      $("metricMatch").textContent = b.match.length;
+      $("metricSafe").textContent = b.safe.length;
+      $("status").textContent = data.count ? `已从 ${DATA.length.toLocaleString()} 条真实录取数据中筛出 ${data.count} 条推荐结果。` : "真实数据里没有查到匹配结果。换省份/科类/分数位次，或清空专业关键词再试。";
+      const config = [["rush", "冲", "录取分/位次高于你，试一试"], ["match", "稳", "与你接近，重点比较"], ["safe", "保", "低于你，负责兜底"]];
+      $("lanes").innerHTML = config.map(([key, title, desc]) => `
+        <div class="lane ${key}">
+          <div class="lane-head"><span>${title}</span><small>${desc}</small></div>
+          <div class="cards">${b[key].length ? b[key].map(card).join("") : `<div class="empty">暂无结果<br>可清空专业或调整分数位次</div>`}</div>
+        </div>
+      `).join("");
+      report = makeReport(data);
+    }
+
+    function card(item) {
+      return `
+        <article class="school-card">
+          <div class="school-title"><strong>${html(item.school)}</strong><span>${item.year || ""}</span></div>
+          <div class="major">${html(item.major || "未列明专业")}</div>
+          <div class="facts">
+            <div class="fact"><b>${item.score ?? "-"}</b>最低分</div>
+            <div class="fact"><b>${item.rank ?? "-"}</b>最低位次</div>
+            <div class="fact"><b>${item.quota ?? "-"}</b>计划数</div>
+          </div>
+          <div class="tags">
+            <span class="tag">${html(item.category || "未列科类")}</span>
+            <span class="tag">${html(item.batch || "未列批次")}</span>
+            <span class="tag">${html(item.career.track)}</span>
+            <span class="tag">替代性${html(item.career.replace)}</span>
+          </div>
+          <div class="note">${html(item.career.note)}</div>
+          <div class="note">来源：${html(item.source || "真实数据文件")}</div>
+        </article>
+      `;
+    }
+
+    function makeReport(data) {
+      const b = data.buckets;
+      return [
+        "真实录取数据志愿推荐报告",
+        `${data.input.province} ${data.input.subject} ${data.input.score}分 ${data.input.rank || "未填"}位 专业：${data.input.major || "不限"}`,
+        "",
+        "【冲】", ...b.rush.map(line),
+        "",
+        "【稳】", ...b.match.map(line),
+        "",
+        "【保】", ...b.safe.map(line),
+        "",
+        "提醒：最终以省教育考试院、学校招生网和当年招生章程为准。"
+      ].join("\n");
+    }
+
+    function line(x) {
+      return `${x.school} ${x.major || ""}｜${x.year}｜${x.category || ""}｜${x.batch || ""}｜${x.score ?? "-"}分｜${x.rank ?? "-"}位｜来源：${x.source || ""}`;
+    }
+
+    function html(value) {
+      return String(value ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    $("generate").addEventListener("click", generate);
+    ["province", "subject"].forEach(id => $(id).addEventListener("change", generate));
+    $("copyReport").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(report);
+      $("copyReport").textContent = "已复制";
+      setTimeout(() => $("copyReport").textContent = "复制报告", 1200);
+    });
+    $("downloadReport").addEventListener("click", () => {
+      const blob = new Blob([report], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "真实录取数据志愿推荐报告.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("dbBadge").textContent = DATA.length ? "真实数据已加载" : "无数据";
+    $("status").textContent = DATA.length ? `已加载真实录取数据 ${DATA.length.toLocaleString()} 条。` : "没有加载到 admissions-data.js。";
+    generate();
+  </script>
+</body>
+</html>
